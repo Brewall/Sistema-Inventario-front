@@ -1,1 +1,239 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global Styles and Theme Customizations */
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Outfit', 'Inter', 'Roboto', sans-serif;
+  background-color: #0b0c10;
+  color: #e5e7eb;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f1015;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2d3d;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f445e;
+}
+
+/* Auth Pages Styling */
+.auth-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #0a0b10;
+  overflow: hidden;
+}
+
+/* Background Ambient Glow Spheres */
+.glow-sphere {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sphere-1 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #6366f1 0%, rgba(99, 102, 241, 0) 70%);
+  top: -10%;
+  left: 10%;
+  animation: float-ambient 20s infinite ease-in-out alternate;
+}
+
+.sphere-2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #d946ef 0%, rgba(217, 70, 239, 0) 70%);
+  bottom: -15%;
+  right: 10%;
+  animation: float-ambient 25s infinite ease-in-out alternate-reverse;
+}
+
+@keyframes float-ambient {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(50px, 30px) scale(1.1);
+  }
+}
+
+/* Glassmorphism Auth Card */
+.auth-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  padding: 2.5rem 2rem;
+  background: rgba(17, 18, 28, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-sizing: border-box;
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 0 !important;
+}
+
+.brand-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #6366f1, #d946ef);
+  border-radius: 16px;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+}
+
+.brand-logo mat-icon {
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+  color: #ffffff;
+}
+
+.auth-title {
+  font-size: 1.8rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.5px !important;
+  background: linear-gradient(to right, #ffffff, #e5e7eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.4rem !important;
+}
+
+.auth-subtitle {
+  font-size: 0.9rem !important;
+  color: #9ca3af !important;
+  font-weight: 400 !important;
+}
+
+.auth-content {
+  padding: 0 !important;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* Custom Mat Form Field Style adjustments */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: 12px;
+  --mdc-outlined-text-field-label-text-color: #9ca3af;
+  --mdc-outlined-text-field-focus-label-text-color: #6366f1;
+  --mdc-outlined-text-field-outline-color: rgba(255, 255, 255, 0.15);
+  --mdc-outlined-text-field-focus-outline-color: #6366f1;
+  --mdc-outlined-text-field-input-text-color: #ffffff;
+  --mdc-outlined-text-field-hover-outline-color: rgba(255, 255, 255, 0.3);
+}
+
+.mat-mdc-form-field .mat-icon {
+  color: #9ca3af;
+  margin-right: 8px;
+}
+
+.mat-mdc-form-field-error {
+  color: #ef4444 !important;
+}
+
+.mismatch-error {
+  color: #ef4444;
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+/* Submit Button */
+.submit-btn {
+  height: 50px !important;
+  border-radius: 12px !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+  background: linear-gradient(135deg, #6366f1, #a855f7) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4) !important;
+  transition: transform 0.2s, box-shadow 0.2s !important;
+}
+
+.submit-btn:hover:not([disabled]) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6) !important;
+}
+
+.submit-btn:active:not([disabled]) {
+  transform: translateY(0);
+}
+
+.submit-btn[disabled] {
+  opacity: 0.6;
+  background: #1f2937 !important;
+  color: #9ca3af !important;
+  box-shadow: none !important;
+}
+
+/* Redirect area */
+.auth-actions {
+  display: flex;
+  justify-content: center;
+  padding: 0 !important;
+  margin-top: 1.5rem !important;
+}
+
+.redirect-text {
+  font-size: 0.9rem;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.redirect-link {
+  color: #818cf8;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.redirect-link:hover {
+  color: #a5b4fc;
+  text-decoration: underline;
+}
+
+/* Custom Snackbars styling */
+.snackbar-success {
+  --mdc-snackbar-container-color: #10b981;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+}
+
+.snackbar-error {
+  --mdc-snackbar-container-color: #ef4444;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+}

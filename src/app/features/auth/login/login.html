@@ -1,0 +1,70 @@
+<div class="auth-container">
+  <div class="glow-sphere sphere-1"></div>
+  <div class="glow-sphere sphere-2"></div>
+
+  <mat-card class="auth-card">
+    <mat-card-header class="auth-header">
+      <div class="brand-logo">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <mat-card-title class="auth-title">Bienvenido de nuevo</mat-card-title>
+      <mat-card-subtitle class="auth-subtitle">Inicie sesión para continuar al sistema de inventario</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="auth-content">
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+        <!-- Username Field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nombre de usuario</mat-label>
+          <input matInput formControlName="username" placeholder="ej. admin" autocomplete="username">
+          <mat-icon matPrefix>person</mat-icon>
+          @if (loginForm.get('username')?.touched && loginForm.get('username')?.invalid) {
+            <mat-error>
+              @if (loginForm.get('username')?.hasError('required')) {
+                El usuario es requerido.
+              }
+              @if (loginForm.get('username')?.hasError('minlength')) {
+                Mínimo 3 caracteres.
+              }
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Password Field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="current-password">
+          <mat-icon matPrefix>lock</mat-icon>
+          <button mat-icon-button matSuffix (click)="hidePassword.set(!hidePassword())" type="button" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword()">
+            <mat-icon>{{hidePassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+            <mat-error>
+              @if (loginForm.get('password')?.hasError('required')) {
+                La contraseña es requerida.
+              }
+              @if (loginForm.get('password')?.hasError('minlength')) {
+                Mínimo 4 caracteres.
+              }
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Submit Button -->
+        <button mat-flat-button color="primary" class="full-width submit-btn" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            Cargando...
+          } @else {
+            Iniciar Sesión
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions class="auth-actions">
+      <p class="redirect-text">
+        ¿No tienes una cuenta? <a routerLink="/register" class="redirect-link">Regístrate aquí</a>
+      </p>
+    </mat-card-actions>
+  </mat-card>
+</div>
