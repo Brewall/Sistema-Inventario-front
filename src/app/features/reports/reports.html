@@ -1,0 +1,110 @@
+<div class="reports-page">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Reportes de pedidos</h2>
+      <p>Filtra, revisa y exporta la actividad de pedidos con la informacion disponible hoy en la API.</p>
+    </div>
+    <button mat-flat-button class="export-btn" (click)="exportCsv()" [disabled]="filteredOrders().length === 0">
+      <mat-icon>download</mat-icon>
+      <span>Exportar CSV</span>
+    </button>
+  </div>
+
+  <mat-card class="filters-card">
+    <form [formGroup]="filtersForm" class="filters-grid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="estado">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="PENDIENTE">Pendiente</mat-option>
+          <mat-option value="ENTREGADO">Entregado</mat-option>
+          <mat-option value="CANCELADO">Cancelado</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Desde</mat-label>
+        <input matInput type="date" formControlName="from">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Hasta</mat-label>
+        <input matInput type="date" formControlName="to">
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-stroked-button type="button" (click)="resetFilters()">Limpiar</button>
+        <button mat-flat-button color="primary" type="button" (click)="applyFilters()">Aplicar</button>
+      </div>
+    </form>
+  </mat-card>
+
+  <div class="summary-grid">
+    <mat-card class="summary-card">
+      <span class="summary-label">Pedidos filtrados</span>
+      <strong class="summary-value">{{ totalOrders() }}</strong>
+    </mat-card>
+    <mat-card class="summary-card">
+      <span class="summary-label">Pendientes</span>
+      <strong class="summary-value">{{ pendingOrders() }}</strong>
+    </mat-card>
+    <mat-card class="summary-card">
+      <span class="summary-label">Ventas entregadas</span>
+      <strong class="summary-value">${{ totalRevenue() | number:'1.2-2' }}</strong>
+    </mat-card>
+    <mat-card class="summary-card">
+      <span class="summary-label">Ticket promedio</span>
+      <strong class="summary-value">${{ averageTicket() | number:'1.2-2' }}</strong>
+    </mat-card>
+  </div>
+
+  <mat-card class="table-card">
+    @if (isLoading()) {
+      <div class="loading-state">Cargando reporte de pedidos...</div>
+    } @else {
+      <table mat-table [dataSource]="filteredOrders()" class="custom-table">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let order">#{{ order.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="usuarioId">
+          <th mat-header-cell *matHeaderCellDef>Usuario</th>
+          <td mat-cell *matCellDef="let order">#{{ order.usuarioId }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let order">{{ order.fecha | date:'medium' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="state-pill" [class]="'state-pill state-' + order.estado.toLowerCase()">{{ order.estado }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="items">
+          <th mat-header-cell *matHeaderCellDef>Detalle</th>
+          <td mat-cell *matCellDef="let order">{{ formatItems(order) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell *matCellDef="let order" class="total-cell">${{ order.total | number:'1.2-2' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      @if (filteredOrders().length === 0) {
+        <div class="empty-state">
+          <mat-icon>analytics</mat-icon>
+          <p>No hay datos para los filtros seleccionados.</p>
+        </div>
+      }
+    }
+  </mat-card>
+</div>

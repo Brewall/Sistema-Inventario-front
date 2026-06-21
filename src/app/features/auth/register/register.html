@@ -14,18 +14,35 @@
     <mat-card-content class="auth-content">
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
         
-        <!-- Username Field -->
+        <!-- Nombre Field -->
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Nombre de usuario</mat-label>
-          <input matInput formControlName="username" placeholder="ej. juanperez" autocomplete="username">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre" placeholder="ej. Juan" autocomplete="given-name">
           <mat-icon matPrefix>person</mat-icon>
-          @if (registerForm.get('username')?.touched && registerForm.get('username')?.invalid) {
+          @if (registerForm.get('nombre')?.touched && registerForm.get('nombre')?.invalid) {
             <mat-error>
-              @if (registerForm.get('username')?.hasError('required')) {
-                El usuario es requerido.
+              @if (registerForm.get('nombre')?.hasError('required')) {
+                El nombre es requerido.
               }
-              @if (registerForm.get('username')?.hasError('minlength')) {
-                Mínimo 3 caracteres.
+              @if (registerForm.get('nombre')?.hasError('minlength')) {
+                Mínimo 2 caracteres.
+              }
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Apellido Field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Apellido</mat-label>
+          <input matInput formControlName="apellido" placeholder="ej. Pérez" autocomplete="family-name">
+          <mat-icon matPrefix>person</mat-icon>
+          @if (registerForm.get('apellido')?.touched && registerForm.get('apellido')?.invalid) {
+            <mat-error>
+              @if (registerForm.get('apellido')?.hasError('required')) {
+                El apellido es requerido.
+              }
+              @if (registerForm.get('apellido')?.hasError('minlength')) {
+                Mínimo 2 caracteres.
               }
             </mat-error>
           }

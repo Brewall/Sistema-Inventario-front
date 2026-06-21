@@ -1,0 +1,239 @@
+<div class="products-page-container">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Productos</h2>
+      <p>Administre el catalogo de articulos y controle sus niveles de stock</p>
+    </div>
+    <button mat-flat-button color="primary" class="add-btn" (click)="openCreateForm()" *ngIf="canManage() && !showForm()">
+      <mat-icon>add</mat-icon>
+      <span>Nuevo Producto</span>
+    </button>
+  </div>
+
+  <div class="content-split" [class.has-form-active]="showForm()">
+    <div class="list-panel">
+      @if (pendingDelete(); as productToDelete) {
+        <div class="inline-confirm-card danger-card" role="alert" aria-live="polite">
+          <div class="inline-confirm-copy">
+            <div class="inline-confirm-icon">
+              <mat-icon>warning</mat-icon>
+            </div>
+            <div>
+              <strong>Confirmar eliminación</strong>
+              <p>Se eliminará el producto <span class="inline-highlight">{{ productToDelete.nombre }}</span>.</p>
+            </div>
+          </div>
+
+          <div class="inline-confirm-actions">
+            <button mat-stroked-button type="button" (click)="cancelDelete()">Cancelar</button>
+            <button mat-flat-button color="warn" type="button" (click)="confirmDelete()">Eliminar</button>
+          </div>
+        </div>
+      }
+
+      <mat-card class="table-card">
+        @if (isLoading()) {
+          <div class="loading-overlay">
+            <span class="loader-text">Cargando productos e inventario...</span>
+          </div>
+        }
+
+        <table mat-table [dataSource]="products()" class="custom-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> #{{element.id}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef> Nombre </th>
+            <td mat-cell *matCellDef="let element" class="font-semibold text-white"> {{element.nombre}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="descripcion">
+            <th mat-header-cell *matHeaderCellDef> Descripcion </th>
+            <td mat-cell *matCellDef="let element"> {{element.descripcion}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="categoria">
+            <th mat-header-cell *matHeaderCellDef> Categoria </th>
+            <td mat-cell *matCellDef="let element">
+              <span class="category-badge">
+                {{getCategoryName(element.categoriaId)}}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="precio">
+            <th mat-header-cell *matHeaderCellDef> Precio </th>
+            <td mat-cell *matCellDef="let element" class="price-cell"> ${{element.precio | number:'1.2-2'}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="stock">
+            <th mat-header-cell *matHeaderCellDef class="stock-header"> Stock </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="stock-cell-container">
+                @if (canManage()) {
+                  <button mat-icon-button class="stock-adjust-btn dec-btn" (click)="decrementStock(element)" [disabled]="element.stock <= 0" matTooltip="Disminuir stock">
+                    <mat-icon>remove_circle_outline</mat-icon>
+                  </button>
+                }
+                <span class="stock-number" [class.low-stock]="element.stock > 0 && element.stock < 5" [class.out-of-stock]="element.stock === 0">
+                  {{element.stock}}
+                </span>
+                @if (canManage()) {
+                  <button mat-icon-button class="stock-adjust-btn inc-btn" (click)="incrementStock(element)" matTooltip="Aumentar stock">
+                    <mat-icon>add_circle_outline</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="actions-header"> Acciones </th>
+            <td mat-cell *matCellDef="let element" class="actions-cell">
+              @if (canManage()) {
+                <button mat-icon-button class="edit-action" (click)="openEditForm(element)" matTooltip="Editar">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="delete-action" (click)="requestDeleteProduct(element)" matTooltip="Eliminar">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        @if (!isLoading() && products().length === 0) {
+          <div class="empty-state">
+            <mat-icon>shopping_bag_off</mat-icon>
+            <p>No se encontraron productos registrados en el inventario.</p>
+            @if (canManage()) {
+              <button mat-stroked-button (click)="openCreateForm()">Crear el primer producto</button>
+            }
+          </div>
+        }
+      </mat-card>
+    </div>
+
+  </div>
+
+  <div class="form-modal-overlay" *ngIf="canManage() && showForm()" (click)="closeForm()">
+    <div class="form-modal-shell" (click)="$event.stopPropagation()">
+      <mat-card class="form-card form-card--modal">
+        <mat-card-header class="form-card-header">
+          <mat-card-title class="form-title">
+            {{ isEditMode() ? 'Editar Producto' : 'Nuevo Producto' }}
+          </mat-card-title>
+          <button mat-icon-button class="close-form-btn" (click)="closeForm()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-card-header>
+
+        <mat-card-content class="form-content">
+          <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="product-form-layout">
+            <div class="form-section-header">
+              <div>
+                <h4>Configuracion del producto</h4>
+                <p>Completa los datos base del articulo y define su categoria operativa.</p>
+              </div>
+            </div>
+
+            <div class="helper-panel">
+              <div class="helper-grid">
+                <div class="helper-item">
+                  <span class="helper-label">Categorias</span>
+                  <strong class="helper-value">{{ categories().length }}</strong>
+                </div>
+                <div class="helper-item">
+                  <span class="helper-label">Modo</span>
+                  <strong class="helper-value">{{ isEditMode() ? 'Edicion' : 'Creacion' }}</strong>
+                </div>
+                <div class="helper-item">
+                  <span class="helper-label">Stock</span>
+                  <strong class="helper-value">{{ isEditMode() ? 'Gestion rapida' : 'Inicial' }}</strong>
+                </div>
+              </div>
+              <p class="helper-note">Usa un nombre claro, una descripcion breve y un precio consistente para facilitar busquedas y reportes.</p>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Categoria</mat-label>
+              <mat-select formControlName="categoriaId">
+                @for (cat of categories(); track cat.id) {
+                  <mat-option [value]="cat.id">{{cat.nombre}}</mat-option>
+                }
+              </mat-select>
+              @if (categories().length === 0) {
+                <mat-hint class="hint-error">
+                  Debe crear una categoria en la seccion de Categorias primero.
+                </mat-hint>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre del producto</mat-label>
+              <input matInput formControlName="nombre" placeholder="ej. Auriculares Wireless">
+              @if (productForm.get('nombre')?.touched && productForm.get('nombre')?.invalid) {
+                <mat-error>
+                  @if (productForm.get('nombre')?.hasError('required')) {
+                    El nombre es requerido.
+                  }
+                  @if (productForm.get('nombre')?.hasError('minlength')) {
+                    Minimo 2 caracteres.
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Descripcion</mat-label>
+              <textarea matInput formControlName="descripcion" placeholder="ej. Auriculares bluetooth con cancelacion de ruido activa" rows="3"></textarea>
+              @if (productForm.get('descripcion')?.touched && productForm.get('descripcion')?.invalid) {
+                <mat-error>
+                  La descripcion es requerida.
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Precio ($)</mat-label>
+              <input matInput type="number" formControlName="precio" min="0" step="0.01">
+              <span matPrefix class="currency-symbol">$ &nbsp;</span>
+              @if (productForm.get('precio')?.touched && productForm.get('precio')?.invalid) {
+                <mat-error>
+                  Ingrese un precio valido (mayor o igual a 0).
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Stock inicial</mat-label>
+              <input matInput type="number" formControlName="stock" min="0" step="1">
+              @if (productForm.get('stock')?.touched && productForm.get('stock')?.invalid) {
+                <mat-error>
+                  Ingrese una cantidad inicial de stock valida.
+                </mat-error>
+              }
+              @if (isEditMode()) {
+                <mat-hint class="stock-hint">
+                  El stock se ajusta desde los botones + y - de la tabla de productos.
+                </mat-hint>
+              }
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="closeForm()" [disabled]="isSubmitting()">Cancelar</button>
+              <button mat-flat-button color="primary" class="save-btn" type="submit" [disabled]="isSubmitting() || categories().length === 0">
+                {{ isSubmitting() ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

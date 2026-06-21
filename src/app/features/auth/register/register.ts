@@ -44,7 +44,8 @@ export class Register {
   private snackBar = inject(MatSnackBar);
 
   registerForm: FormGroup = this.fb.group({
-    username: ['', [Validators.required, Validators.minLength(3)]],
+    nombre: ['', [Validators.required, Validators.minLength(2)]],
+    apellido: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     confirmPassword: ['', [Validators.required]]
@@ -73,9 +74,9 @@ export class Register {
     }
 
     this.isLoading.set(true);
-    const { username, email, password } = this.registerForm.value;
+    const { nombre, apellido, email, password } = this.registerForm.value;
     
-    this.authService.register({ username, email, password }).subscribe({
+    this.authService.register({ nombre, apellido, email, password }).subscribe({
       next: (response) => {
         this.isLoading.set(false);
         this.snackBar.open('¡Usuario registrado exitosamente! Inicie sesión.', 'Cerrar', {

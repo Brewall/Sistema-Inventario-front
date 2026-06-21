@@ -1,4 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: '/api'
+  // Relative base URL so Angular dev proxy can forward /api and /auth to Spring Boot.
+  apiUrl: ''
 };

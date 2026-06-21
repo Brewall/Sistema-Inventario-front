@@ -1,0 +1,179 @@
+<div class="categories-page-container">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Categorias</h2>
+      <p>Clasifique y organice los productos del inventario</p>
+    </div>
+    <button mat-flat-button color="primary" class="add-btn" (click)="openCreateForm()" *ngIf="canManage() && !showForm()">
+      <mat-icon>add</mat-icon>
+      <span>Nueva Categoria</span>
+    </button>
+  </div>
+
+  <div class="content-split" [class.has-form-active]="showForm()">
+    <div class="list-panel">
+      @if (pendingDelete(); as categoryToDelete) {
+        <div class="inline-confirm-card danger-card" role="alert" aria-live="polite">
+          <div class="inline-confirm-copy">
+            <div class="inline-confirm-icon">
+              <mat-icon>warning</mat-icon>
+            </div>
+            <div>
+              <strong>Confirmar eliminación</strong>
+              <p>Se eliminará la categoría <span class="inline-highlight">{{ categoryToDelete.nombre }}</span>.</p>
+            </div>
+          </div>
+
+          <div class="inline-confirm-actions">
+            <button mat-stroked-button type="button" (click)="cancelDelete()">Cancelar</button>
+            <button mat-flat-button color="warn" type="button" (click)="confirmDelete()">Eliminar</button>
+          </div>
+        </div>
+      }
+
+      <mat-card class="table-card">
+        @if (isLoading()) {
+          <div class="loading-overlay">
+            <span class="loader-text">Cargando categorias...</span>
+          </div>
+        }
+
+        <table mat-table [dataSource]="categories()" class="custom-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> #{{element.id}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef> Nombre </th>
+            <td mat-cell *matCellDef="let element" class="font-semibold text-white"> {{element.nombre}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="descripcion">
+            <th mat-header-cell *matHeaderCellDef> Descripcion </th>
+            <td mat-cell *matCellDef="let element"> {{element.descripcion}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef> Estado </th>
+            <td mat-cell *matCellDef="let element">
+              <span class="status-badge" [class.status-active]="element.estado === 'ACTIVO'" [class.status-inactive]="element.estado !== 'ACTIVO'">
+                {{element.estado}}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="actions-header"> Acciones </th>
+            <td mat-cell *matCellDef="let element" class="actions-cell">
+              @if (canManage()) {
+                <button mat-icon-button class="edit-action" (click)="openEditForm(element)" matTooltip="Editar">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="delete-action" (click)="requestDeleteCategory(element)" matTooltip="Eliminar">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        @if (!isLoading() && categories().length === 0) {
+          <div class="empty-state">
+            <mat-icon>category_off</mat-icon>
+            <p>No se encontraron categorias registradas.</p>
+            @if (canManage()) {
+              <button mat-stroked-button (click)="openCreateForm()">Crear la primera</button>
+            }
+          </div>
+        }
+      </mat-card>
+    </div>
+
+  <div class="form-modal-overlay" *ngIf="canManage() && showForm()" (click)="closeForm()">
+    <div class="form-modal-shell" (click)="$event.stopPropagation()">
+      <mat-card class="form-card form-card--modal">
+        <mat-card-header class="form-card-header">
+          <mat-card-title class="form-title">
+            {{ isEditMode() ? 'Editar Categoria' : 'Nueva Categoria' }}
+          </mat-card-title>
+          <button mat-icon-button class="close-form-btn" (click)="closeForm()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-card-header>
+
+        <mat-card-content class="form-content">
+          <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="category-form-layout">
+            <div class="form-section-header">
+              <div>
+                <h4>Informacion de la categoria</h4>
+                <p>Define la agrupacion y el estado operativo que vera el catalogo.</p>
+              </div>
+            </div>
+
+            <div class="helper-panel">
+              <div class="helper-grid">
+                <div class="helper-item">
+                  <span class="helper-label">Categorias</span>
+                  <strong class="helper-value">{{ categories().length }}</strong>
+                </div>
+                <div class="helper-item">
+                  <span class="helper-label">Modo</span>
+                  <strong class="helper-value">{{ isEditMode() ? 'Edicion' : 'Creacion' }}</strong>
+                </div>
+                <div class="helper-item">
+                  <span class="helper-label">Estado</span>
+                  <strong class="helper-value">{{ categoryForm.get('estado')?.value || 'ACTIVO' }}</strong>
+                </div>
+              </div>
+              <p class="helper-note">Las categorias ayudan a ordenar productos, filtrar reportes y mantener el inventario mas claro.</p>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre</mat-label>
+              <input matInput formControlName="nombre" placeholder="ej. Electronica">
+              @if (categoryForm.get('nombre')?.touched && categoryForm.get('nombre')?.invalid) {
+                <mat-error>
+                  @if (categoryForm.get('nombre')?.hasError('required')) {
+                    El nombre es requerido.
+                  }
+                  @if (categoryForm.get('nombre')?.hasError('minlength')) {
+                    Minimo 2 caracteres.
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Descripcion</mat-label>
+              <textarea matInput formControlName="descripcion" placeholder="ej. Productos tecnologicos y electrodomesticos" rows="4"></textarea>
+              @if (categoryForm.get('descripcion')?.touched && categoryForm.get('descripcion')?.invalid) {
+                <mat-error>
+                  La descripcion es requerida.
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Estado</mat-label>
+              <mat-select formControlName="estado">
+                <mat-option value="ACTIVO">ACTIVO</mat-option>
+                <mat-option value="INACTIVO">INACTIVO</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="closeForm()" [disabled]="isSubmitting()">Cancelar</button>
+              <button mat-flat-button color="primary" class="save-btn" type="submit" [disabled]="isSubmitting()">
+                {{ isSubmitting() ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

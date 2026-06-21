@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: '/api'
+  // Same-origin deployment in production.
+  apiUrl: ''
 };

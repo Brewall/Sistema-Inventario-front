@@ -32,7 +32,7 @@ export class Login {
   private snackBar = inject(MatSnackBar);
 
   loginForm: FormGroup = this.fb.group({
-    username: ['', [Validators.required, Validators.minLength(3)]],
+    email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(4)]]
   });
 
@@ -59,9 +59,8 @@ export class Login {
           verticalPosition: 'top',
           panelClass: ['snackbar-success']
         });
-        // Redirect to a default main feature or home. Let's redirect to '/products' or similar.
-        // We'll set up routing to redirect there.
-        this.router.navigate(['/']);
+        // Redirect to the protected dashboard
+        this.router.navigate(['/dashboard']);
       },
       error: (error) => {
         this.isLoading.set(false);

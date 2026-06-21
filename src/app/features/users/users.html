@@ -1,0 +1,210 @@
+<div class="users-page-container">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Usuarios</h2>
+      <p>Administre el acceso, roles y estados de los usuarios del sistema</p>
+    </div>
+    <button mat-flat-button color="primary" class="add-btn" (click)="openCreateForm()" *ngIf="!showForm()">
+      <mat-icon>person_add</mat-icon>
+      <span>Nuevo Usuario</span>
+    </button>
+  </div>
+
+  <div class="content-split" [class.has-form-active]="showForm()">
+    <div class="list-panel">
+      @if (pendingDelete(); as userToDelete) {
+        <div class="inline-confirm-card danger-card" role="alert" aria-live="polite">
+          <div class="inline-confirm-copy">
+            <div class="inline-confirm-icon">
+              <mat-icon>warning</mat-icon>
+            </div>
+            <div>
+              <strong>Confirmar eliminación</strong>
+              <p>Se eliminará el usuario <span class="inline-highlight">{{ userToDelete.nombre }}</span>.</p>
+            </div>
+          </div>
+
+          <div class="inline-confirm-actions">
+            <button mat-stroked-button type="button" (click)="cancelDelete()">Cancelar</button>
+            <button mat-flat-button color="warn" type="button" (click)="confirmDelete()">Eliminar</button>
+          </div>
+        </div>
+      }
+
+      <mat-card class="table-card">
+        @if (isLoading()) {
+          <div class="loading-overlay">
+            <span class="loader-text">Cargando lista de usuarios...</span>
+          </div>
+        }
+
+        <table mat-table [dataSource]="users()" class="custom-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> #{{element.id}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombreCompleto">
+            <th mat-header-cell *matHeaderCellDef> Nombre Completo </th>
+            <td mat-cell *matCellDef="let element" class="font-semibold text-white">
+              {{element.nombre}} {{element.apellido}}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef> Correo </th>
+            <td mat-cell *matCellDef="let element"> {{element.email}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="rol">
+            <th mat-header-cell *matHeaderCellDef> Rol </th>
+            <td mat-cell *matCellDef="let element">
+              <span class="role-badge" [class.role-admin]="element.rol === 'ADMIN'" [class.role-user]="element.rol === 'USER'">
+                {{element.rol}}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef> Estado </th>
+            <td mat-cell *matCellDef="let element">
+              <span class="active-badge" [class.badge-active]="element.activo" [class.badge-inactive]="!element.activo">
+                {{ element.activo ? 'ACTIVO' : 'INACTIVO' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="actions-header"> Acciones </th>
+            <td mat-cell *matCellDef="let element" class="actions-cell">
+              <button mat-icon-button class="edit-action" (click)="openEditForm(element)" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button class="delete-action" (click)="requestDeleteUser(element)" matTooltip="Eliminar">
+                <mat-icon>delete_forever</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        @if (!isLoading() && users().length === 0) {
+          <div class="empty-state">
+            <mat-icon>people_mute</mat-icon>
+            <p>No se encontraron usuarios registrados.</p>
+            <button mat-stroked-button (click)="openCreateForm()">Crear el primer usuario</button>
+          </div>
+        }
+      </mat-card>
+    </div>
+
+  <div class="form-modal-overlay" *ngIf="showForm()" (click)="closeForm()">
+    <div class="form-modal-shell" (click)="$event.stopPropagation()">
+      <mat-card class="form-card form-card--modal">
+        <mat-card-header class="form-card-header">
+          <mat-card-title class="form-title">
+            {{ isEditMode() ? 'Editar Usuario' : 'Nuevo Usuario' }}
+          </mat-card-title>
+          <button mat-icon-button class="close-form-btn" (click)="closeForm()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-card-header>
+
+        <mat-card-content class="form-content">
+          <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form-layout">
+            <div class="form-section-header">
+              <div>
+                <h4>Perfil y permisos</h4>
+                <p>Define la identidad del usuario, su acceso y si la cuenta quedara activa.</p>
+              </div>
+            </div>
+
+            <div class="helper-panel">
+              <div class="helper-grid">
+                <div class="helper-item">
+                  <span class="helper-label">Usuarios</span>
+                  <strong class="helper-value">{{ users().length }}</strong>
+                </div>
+                <div class="helper-item">
+                  <span class="helper-label">Modo</span>
+                  <strong class="helper-value">{{ isEditMode() ? 'Edicion' : 'Creacion' }}</strong>
+                </div>
+                <div class="helper-item">
+                  <span class="helper-label">Rol</span>
+                  <strong class="helper-value">{{ userForm.get('rol')?.value || 'USER' }}</strong>
+                </div>
+              </div>
+              <p class="helper-note">Otorga rol ADMIN solo cuando el usuario necesite operar catalogo, pedidos y cuentas del sistema.</p>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre</mat-label>
+              <input matInput formControlName="nombre" placeholder="ej. Carlos">
+              @if (userForm.get('nombre')?.touched && userForm.get('nombre')?.invalid) {
+                <mat-error>
+                  El nombre es requerido (minimo 2 caracteres).
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Apellido</mat-label>
+              <input matInput formControlName="apellido" placeholder="ej. Mendoza">
+              @if (userForm.get('apellido')?.touched && userForm.get('apellido')?.invalid) {
+                <mat-error>
+                  El apellido es requerido (minimo 2 caracteres).
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Correo electronico</mat-label>
+              <input matInput type="email" formControlName="email" placeholder="ej. correo@dominio.com">
+              @if (userForm.get('email')?.touched && userForm.get('email')?.invalid) {
+                <mat-error>
+                  Ingrese un correo electronico valido.
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Contrasena</mat-label>
+              <input matInput type="password" formControlName="password">
+              @if (userForm.get('password')?.touched && userForm.get('password')?.invalid) {
+                <mat-error>
+                  La contrasena es requerida (minimo 6 caracteres).
+                </mat-error>
+              }
+              @if (isEditMode()) {
+                <mat-hint class="password-hint">
+                  Dejar vacio para mantener la contrasena actual.
+                </mat-hint>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Rol</mat-label>
+              <mat-select formControlName="rol">
+                <mat-option value="USER">USER</mat-option>
+                <mat-option value="ADMIN">ADMIN</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="checkbox-container">
+              <mat-checkbox formControlName="activo" color="primary">Usuario activo</mat-checkbox>
+            </div>
+
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="closeForm()" [disabled]="isSubmitting()">Cancelar</button>
+              <button mat-flat-button color="primary" class="save-btn" type="submit" [disabled]="isSubmitting()">
+                {{ isSubmitting() ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

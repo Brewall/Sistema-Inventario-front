@@ -13,18 +13,18 @@
 
     <mat-card-content class="auth-content">
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
-        <!-- Username Field -->
+        <!-- Email Field -->
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Nombre de usuario</mat-label>
-          <input matInput formControlName="username" placeholder="ej. admin" autocomplete="username">
-          <mat-icon matPrefix>person</mat-icon>
-          @if (loginForm.get('username')?.touched && loginForm.get('username')?.invalid) {
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput formControlName="email" placeholder="ej. correo@dominio.com" autocomplete="email">
+          <mat-icon matPrefix>email</mat-icon>
+          @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
             <mat-error>
-              @if (loginForm.get('username')?.hasError('required')) {
-                El usuario es requerido.
+              @if (loginForm.get('email')?.hasError('required')) {
+                El correo es requerido.
               }
-              @if (loginForm.get('username')?.hasError('minlength')) {
-                Mínimo 3 caracteres.
+              @if (loginForm.get('email')?.hasError('email')) {
+                Ingrese un correo válido.
               }
             </mat-error>
           }
