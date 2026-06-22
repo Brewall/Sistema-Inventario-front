@@ -1,0 +1,258 @@
+<div class="orders-page-container">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Pedidos</h2>
+      <p>Administre y procese los pedidos registrados en el sistema</p>
+    </div>
+    <button mat-flat-button color="primary" class="add-btn" (click)="openCreateForm()" *ngIf="!showForm()">
+      <mat-icon>add</mat-icon>
+      <span>Nuevo Pedido</span>
+    </button>
+  </div>
+
+  <div class="content-split" [class.has-form-active]="showForm()">
+    <div class="list-panel">
+      <mat-card class="table-card">
+        @if (isLoading()) {
+          <div class="loading-overlay">
+            <span class="loader-text">Cargando historial de pedidos...</span>
+          </div>
+        }
+
+        <table mat-table [dataSource]="orders()" class="custom-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> #{{ element.id }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="usuarioId">
+            <th mat-header-cell *matHeaderCellDef> Usuario ID </th>
+            <td mat-cell *matCellDef="let element">
+              <span class="user-id-badge">
+                <mat-icon>person</mat-icon>
+                <span>#{{ element.usuarioId }}</span>
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef> Fecha </th>
+            <td mat-cell *matCellDef="let element"> {{ element.fecha | date:'medium' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef> Total </th>
+            <td mat-cell *matCellDef="let element" class="total-cell"> ${{ element.total | number:'1.2-2' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef> Estado </th>
+            <td mat-cell *matCellDef="let element">
+              @if (canManage()) {
+                <mat-select
+                  [value]="element.estado"
+                  (selectionChange)="changeOrderState(element, $event.value)"
+                  [class]="'status-select select-' + element.estado.toLowerCase()">
+                  <mat-option value="PENDIENTE">PENDIENTE</mat-option>
+                  <mat-option value="ENTREGADO">ENTREGADO</mat-option>
+                  <mat-option value="CANCELADO">CANCELADO</mat-option>
+                </mat-select>
+              } @else {
+                <span>{{ element.estado }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="actions-header"> Info </th>
+            <td mat-cell *matCellDef="let element" class="actions-cell">
+              <button
+                mat-icon-button
+                class="info-action"
+                [matTooltip]="formatOrderItems(element)"
+                (click)="showOrderDetails(element)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        @if (!isLoading() && orders().length === 0) {
+          <div class="empty-state">
+            <mat-icon>receipt_long_off</mat-icon>
+            <p>No se encontraron pedidos registrados en el sistema.</p>
+            <button mat-stroked-button (click)="openCreateForm()">Registrar el primer pedido</button>
+          </div>
+        }
+
+      </mat-card>
+    </div>
+
+  <div class="form-modal-overlay" *ngIf="showForm()" (click)="closeForm()">
+    <div class="form-modal-shell form-modal-shell-lg" (click)="$event.stopPropagation()">
+      <mat-card class="form-card form-card--modal">
+        <mat-card-header class="form-card-header">
+          <mat-card-title class="form-title">Nuevo Pedido</mat-card-title>
+          <button mat-icon-button class="close-form-btn" (click)="closeForm()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-card-header>
+
+        <mat-card-content class="form-content">
+          <form [formGroup]="orderForm" (ngSubmit)="onSubmit()" class="order-form-layout">
+            <div class="form-section-header">
+              <div>
+                <h4>Datos del pedido</h4>
+                <p>Agrega uno o varios productos y revisa el resumen antes de registrar.</p>
+              </div>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Usuario ID</mat-label>
+              <input matInput type="number" formControlName="usuarioId" placeholder="ej. 1">
+              <mat-hint class="form-hint">
+                Asignado automaticamente al usuario autenticado.
+              </mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Producto</mat-label>
+              <mat-select formControlName="productoId">
+                @for (product of products(); track product.id) {
+                  <mat-option [value]="product.id">
+                    {{ product.nombre }} | Stock: {{ product.stock }} | ${{ product.precio | number:'1.2-2' }}
+                  </mat-option>
+                }
+              </mat-select>
+              @if (orderForm.get('productoId')?.touched && orderForm.get('productoId')?.invalid) {
+                <mat-error>Debe seleccionar un producto.</mat-error>
+              }
+              <mat-hint class="form-hint">
+                {{ isLoadingProducts() ? 'Cargando productos...' : 'El backend calcula el total del pedido.' }}
+              </mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Cantidad</mat-label>
+              <input matInput type="number" formControlName="cantidad" min="1" step="1">
+              @if (orderForm.get('cantidad')?.touched && orderForm.get('cantidad')?.invalid) {
+                <mat-error>Debe ingresar una cantidad valida.</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="pending-actions">
+              <button mat-stroked-button type="button" (click)="addItemToOrder()" [disabled]="isLoadingProducts()">
+                Agregar producto
+              </button>
+            </div>
+
+            <div class="pending-items-panel">
+              <div class="pending-items-header">
+                <div>
+                  <h4>Resumen del pedido</h4>
+                  <p>Carrito temporal que se enviara al backend.</p>
+                </div>
+                <span>Total provisional: ${{ calculatePendingTotal() | number:'1.2-2' }}</span>
+              </div>
+
+              <div class="pending-metrics">
+                <div class="pending-metric">
+                  <span class="metric-label">Productos</span>
+                  <strong>{{ pendingItems().length }}</strong>
+                </div>
+                <div class="pending-metric">
+                  <span class="metric-label">Unidades</span>
+                  <strong>{{ calculatePendingUnits() }}</strong>
+                </div>
+                <div class="pending-metric">
+                  <span class="metric-label">Total</span>
+                  <strong>${{ calculatePendingTotal() | number:'1.2-2' }}</strong>
+                </div>
+              </div>
+
+              @for (item of pendingItems(); track item.productoId) {
+                <div class="pending-item-row">
+                  <div class="pending-item-copy">
+                    <strong>{{ item.productoNombre ?? ('Producto #' + item.productoId) }}</strong>
+                    <span class="pending-category" *ngIf="item.categoriaNombre">Categoria: {{ item.categoriaNombre }}</span>
+                    <span>Cantidad: {{ item.cantidad }} | Precio: ${{ (item.precioUnitario ?? 0) | number:'1.2-2' }}</span>
+                  </div>
+                  <div class="pending-item-meta">
+                    <span class="pending-subtotal">${{ calculateItemSubtotal(item) | number:'1.2-2' }}</span>
+                    <button mat-icon-button type="button" (click)="removePendingItem(item.productoId)" matTooltip="Quitar producto">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              } @empty {
+                <p class="pending-empty">Aun no agregaste productos al pedido.</p>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="closeForm()" [disabled]="isSubmitting()">Cancelar</button>
+              <button mat-flat-button color="primary" class="save-btn" type="submit" [disabled]="isSubmitting() || isLoadingProducts()">
+                {{ isSubmitting() ? 'Registrando...' : 'Registrar Pedido' }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  @if (selectedOrder(); as order) {
+    <div class="form-modal-overlay" (click)="closeOrderDetails()">
+      <div class="form-modal-shell form-modal-shell-lg" (click)="$event.stopPropagation()">
+        <mat-card class="form-card form-card--modal detail-modal-card">
+          <mat-card-header class="form-card-header">
+            <mat-card-title class="form-title">
+              Detalle del pedido #{{ order.id }}
+            </mat-card-title>
+            <button mat-icon-button class="close-form-btn" (click)="closeOrderDetails()" matTooltip="Cerrar detalle">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-card-header>
+
+          <mat-card-content class="form-content">
+            <div class="order-detail-panel">
+              <div class="order-detail-header">
+                <div>
+                  <h3>Resumen del pedido</h3>
+                  <p>Lista detallada de productos, cantidades y subtotales.</p>
+                </div>
+              </div>
+
+              <div class="order-detail-summary">
+                <span><strong>Usuario:</strong> #{{ order.usuarioId }}</span>
+                <span><strong>Estado:</strong> {{ order.estado }}</span>
+                <span><strong>Total:</strong> ${{ order.total | number:'1.2-2' }}</span>
+              </div>
+
+              <div class="order-detail-items">
+                @for (item of order.items; track $index) {
+                  <div class="order-detail-item">
+                    <div class="item-main">
+                      <span class="item-product">{{ item.productoNombre ?? ('Producto #' + item.productoId) }}</span>
+                      <span class="item-category" *ngIf="item.categoriaNombre">Categoria: {{ item.categoriaNombre }}</span>
+                      <span class="item-qty">Cantidad: {{ item.cantidad }}</span>
+                    </div>
+                    <div class="item-pricing">
+                      <span>Precio unitario: ${{ (item.precioUnitario ?? 0) | number:'1.2-2' }}</span>
+                      <span>Subtotal: ${{ calculateItemSubtotal(item) | number:'1.2-2' }}</span>
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="detail-empty">Este pedido no tiene items para mostrar.</p>
+                }
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  }
+</div>

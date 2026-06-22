@@ -1,0 +1,237 @@
+.layout-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Sidebar Styling */
+.sidebar {
+  width: 280px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  z-index: 100;
+  flex-shrink: 0;
+  transition: background 0.3s ease, border-right 0.3s ease;
+}
+
+.sidebar-header {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--border-color);
+  transition: border-bottom 0.3s ease;
+}
+
+.sidebar-header .brand-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--primary-gradient);
+  border-radius: 10px;
+  box-shadow: 0 4px 10px var(--primary-glow);
+}
+
+.sidebar-header .brand-logo mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+}
+
+.sidebar-header .brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(to right, #ffffff, #e5e7eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.1;
+}
+
+/* Navigation Menu */
+.sidebar-nav {
+  flex: 1;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  color: #9ca3af;
+  text-decoration: none;
+  border-radius: 12px;
+  transition: all 0.25s ease;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nav-item mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-color);
+}
+
+/* Active Link Styling */
+.active-link {
+  background: linear-gradient(135deg, var(--primary-muted), rgba(225, 29, 72, 0.1)) !important;
+  border: 1px solid var(--primary-border);
+  color: var(--primary-soft) !important;
+  font-weight: 600;
+}
+
+.active-link mat-icon {
+  color: var(--primary-soft);
+}
+
+/* Disabled Items for Future Features */
+.disabled-item {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.disabled-item:hover {
+  background: transparent;
+  color: #9ca3af;
+}
+
+/* Sidebar Footer & Logout */
+.sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--border-color);
+  transition: border-top 0.3s ease;
+}
+
+.logout-btn {
+  width: 100% !important;
+  height: 46px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 1rem !important;
+  color: #ef4444 !important;
+  border-radius: 12px !important;
+  padding: 0 1rem !important;
+  transition: all 0.2s ease !important;
+}
+
+.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Main Content Styling */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.main-header {
+  height: 70px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex-shrink: 0;
+  transition: background 0.3s ease, border-bottom 0.3s ease;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--text-color);
+}
+
+.theme-toggle-btn {
+  color: var(--text-color) !important;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--table-header-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  transition: background 0.3s ease, border 0.3s ease;
+}
+
+.profile-icon {
+  color: var(--text-color);
+  opacity: 0.7;
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.user-badge {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--primary-soft);
+}
+
+/* Scrollable Container for Pages */
+.page-container {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+  background-color: var(--bg-color);
+  transition: background-color 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+  .sidebar-header .brand-name,
+  .nav-item span,
+  .logout-btn span,
+  .user-badge {
+    display: none;
+  }
+  .sidebar-header {
+    justify-content: center;
+    padding: 0;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 0.85rem 0;
+  }
+  .logout-btn {
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+}

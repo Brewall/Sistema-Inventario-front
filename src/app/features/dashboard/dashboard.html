@@ -1,0 +1,136 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Resumen general</h2>
+      <p>Vista rapida del inventario, pedidos y alertas para tomar decisiones mas rapido.</p>
+    </div>
+    <button mat-stroked-button class="refresh-btn" (click)="loadDashboard()">
+      <mat-icon>refresh</mat-icon>
+      <span>Actualizar</span>
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <mat-card class="loading-card">
+      <span>Cargando metricas del dashboard...</span>
+    </mat-card>
+  } @else {
+    <div class="kpi-grid">
+      <mat-card class="kpi-card accent-indigo">
+        <div class="kpi-icon"><mat-icon>shopping_bag</mat-icon></div>
+        <div class="kpi-copy">
+          <span class="kpi-label">Productos</span>
+          <strong class="kpi-value">{{ totalProducts() }}</strong>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card accent-violet">
+        <div class="kpi-icon"><mat-icon>category</mat-icon></div>
+        <div class="kpi-copy">
+          <span class="kpi-label">Categorias</span>
+          <strong class="kpi-value">{{ totalCategories() }}</strong>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card accent-amber">
+        <div class="kpi-icon"><mat-icon>receipt_long</mat-icon></div>
+        <div class="kpi-copy">
+          <span class="kpi-label">{{ getOrdersLabel() }}</span>
+          <strong class="kpi-value">{{ totalOrders() }}</strong>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card accent-emerald">
+        <div class="kpi-icon"><mat-icon>payments</mat-icon></div>
+        <div class="kpi-copy">
+          <span class="kpi-label">{{ getRevenueLabel() }}</span>
+          <strong class="kpi-value">${{ deliveredRevenue() | number:'1.2-2' }}</strong>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="content-grid">
+      <mat-card class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Estado de pedidos</h3>
+            <p>Resumen operativo del flujo actual.</p>
+          </div>
+          <a routerLink="/dashboard/pedidos" class="panel-link">Ver pedidos</a>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item badge-pendiente">
+            <span class="status-name">Pendientes</span>
+            <strong>{{ pendingOrders() }}</strong>
+          </div>
+          <div class="status-item badge-entregado">
+            <span class="status-name">Entregados</span>
+            <strong>{{ deliveredOrders() }}</strong>
+          </div>
+          <div class="status-item badge-cancelado">
+            <span class="status-name">Cancelados</span>
+            <strong>{{ cancelledOrders() }}</strong>
+          </div>
+          <div class="status-item badge-neutral">
+            <span class="status-name">Sin stock</span>
+            <strong>{{ outOfStockCount() }}</strong>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Pedidos recientes</h3>
+            <p>Los ultimos movimientos registrados.</p>
+          </div>
+          <a routerLink="/dashboard/pedidos" class="panel-link">Ir al modulo</a>
+        </div>
+
+        <div class="recent-orders">
+          @for (order of recentOrders(); track order.id) {
+            <div class="recent-order-item">
+              <div class="recent-order-main">
+                <strong>#{{ order.id }}</strong>
+                <span>Usuario #{{ order.usuarioId }}</span>
+              </div>
+              <div class="recent-order-meta">
+                <span class="state-badge" [class]="getOrderStateClass(order.estado)">{{ order.estado }}</span>
+                <span class="amount">${{ order.total | number:'1.2-2' }}</span>
+              </div>
+            </div>
+          } @empty {
+            <p class="empty-copy">No hay pedidos recientes para mostrar.</p>
+          }
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="content-grid single-admin" *ngIf="isAdmin()">
+      <mat-card class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>Alertas de stock bajo</h3>
+            <p>Productos que requieren reposicion pronto.</p>
+          </div>
+          <a routerLink="/dashboard/productos" class="panel-link">Gestionar stock</a>
+        </div>
+
+        <div class="stock-alert-list">
+          @for (product of lowStockProducts().slice(0, 6); track product.id) {
+            <div class="stock-alert-item">
+              <div>
+                <strong>{{ product.nombre }}</strong>
+                <span>Categoria #{{ product.categoriaId }}</span>
+              </div>
+              <span class="stock-pill">{{ product.stock }} disponibles</span>
+            </div>
+          } @empty {
+            <p class="empty-copy">No hay productos en nivel bajo de stock.</p>
+          }
+        </div>
+      </mat-card>
+    </div>
+  }
+</div>
